@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Life OS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #121212;
+            color: white;
+        }
+
+        /* Clock Styles */
+        .clock {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            border: 8px solid rgb(0, 0, 0);
+            border-radius: 50%;
+            background-color: #111;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            margin: 20px auto;
+        }
+
+        .center-point {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: rotate(0deg);
+            background: white;
+            border-radius: 6px;
+        }
+
+        .hand.hour {
+            width: 5px;
+            height: 50px;
+            background: white;
+            z-index: 3;
+        }
+
+        .hand.minute {
+            width: 4px;
+            height: 90px;
+            background: #ccc;
+            z-index: 2;
+        }
+
+        .hand.second {
+            width: 2px;
+            height: 92px;
+            background: red;
+            z-index: 1;
+        }
+
+        /* Courses */
+        .div3 {
+            background-color: #121212;
+            color: white;
+            padding: 20px;
+        }
+
+        .title {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: white;
+        }
+
+        .course-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .course-card {
+            background-color: #1e1e1e;
+            border-radius: 10px;
+            overflow: hidden;
+            width: 220px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .course-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .course-content {
+            padding: 15px;
+        }
+
+        .course-content h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .course-content p {
+            margin: 4px 0;
+            font-size: 13px;
+            color: #ccc;
+        }
+
+        .progress-bar {
+            background-color: #333;
+            height: 6px;
+            border-radius: 5px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar div {
+            height: 100%;
+            background-color: #4caf50;
+        }
+
+        /* Routine */
+        .routine-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .routine-table {
+            overflow-x: auto;
+        }
+
+        .routine-table table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #1e1e1e;
+            border-radius: 10px;
+            overflow: hidden;
+            color: #eee;
+        }
+
+        .routine-table th,
+        .routine-table td {
+            border: 1px solid #333;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .routine-table th {
+            background-color: #222;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .routine-table td {
+            background-color: #1a1a1a;
+        }
+
+        .routine-table .holiday {
+            background-color: #2c2c2c;
+            color: #888;
+            font-style: italic;
+        }
+
+        /* To-do Lists */
+        .todo-section,
+        .reminder-section,
+        .control-section {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+            height: 100%;
+        }
+
+        .todo-title,
+        .reminder-title,
+        .control-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .todo-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .todo-input input {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 5px;
+            border: none;
+            background-color: #2c2c2c;
+            color: white;
+        }
+
+        .todo-input button {
+            padding: 8px 16px;
+            background-color: #4caf50;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .todo-input button:hover {
+            background-color: #45a049;
+        }
+
+        #todoList {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        #todoList li {
+            background-color: #2a2a2a;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #todoList li.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        #todoList li button {
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+
+        /* Reminder Lists */
+        .reminder-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .reminder-list li {
+            background-color: #292929;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            color: red;
+        }
+
+        /* Control panel */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .button-group button {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .button-group button:hover {
+            background-color: #45a049;
+        }
+
+        .form-popup {
+            display: none;
+            margin-top: 10px;
+            background-color: #1e1e1e;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .form-popup input {
+            display: block;
+            margin-bottom: 10px;
+            padding: 8px;
+            width: 100%;
+            background-color: #2c2c2c;
+            border: none;
+            border-radius: 5px;
+            color: white;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+        /* Grid Layout */
+        .parent {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: auto auto auto auto;
+            gap: 20px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .div1 {
+            grid-column: 1 / -1;
+        }
+
+        .div3 {
+            grid-column: 2 / -1;
+            grid-row: 2;
+        }
+
+        .div5 {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .div6 {
+            grid-column: 1 / -1;
+            grid-row: 3;
+        }
+
+        .div11 {
+            grid-column: 1 / -1;
+            grid-row: 4;
+        }
+
+        #headerImg {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        /* New row for controls, todo, and reminders */
+        .controls-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            grid-column: 1 / -1;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 1200px) {
+            .course-card {
+                width: calc(50% - 20px);
+            }
+
+            .routine-table th,
+            .routine-table td {
+                padding: 8px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .parent {
+                grid-template-rows: auto auto auto auto;
+            }
+
+            .div5 {
+                grid-row: 2;
+            }
+
+            .div3 {
+                grid-row: 2;
+            }
+
+            .controls-row {
+                grid-template-columns: 1fr;
+            }
+
+            .clock {
+                width: 150px;
+                height: 150px;
+            }
+
+            .hand.hour {
+                height: 40px;
+            }
+
+            .hand.minute {
+                height: 70px;
+            }
+
+            .hand.second {
+                height: 72px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .course-card {
+                width: 100%;
+            }
+
+            .div3 {
+                grid-column: 1 / -1;
+                grid-row: 2;
+            }
+
+            .div5 {
+                grid-column: 1 / -1;
+                grid-row: 3;
+                display: flex;
+                justify-content: center;
+            }
+
+            .div6 {
+                grid-row: 5;
+            }
+
+            .div11 {
+                grid-row: 4;
+            }
+
+            .routine-table th,
+            .routine-table td {
+                padding: 6px;
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .clock {
+                width: 120px;
+                height: 120px;
+            }
+
+            .hand.hour {
+                height: 30px;
+                width: 4px;
+            }
+
+            .hand.minute {
+                height: 50px;
+                width: 3px;
+            }
+
+            .hand.second {
+                height: 55px;
+                width: 1px;
+            }
+
+            .routine-table {
+                font-size: 10px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="parent">
+        <div class="div1">
+            <img id="headerImg" src="bg(1).jpg" alt="background">
+        </div>
+
+        <div class="div5">
+            <div style="text-align: center;">
+                <h3>Student Life OS</h3>
+                <div class="clock">
+                    <div class="center-point"></div>
+                    <div class="hand hour" id="hour"></div>
+                    <div class="hand minute" id="minute"></div>
+                    <div class="hand second" id="second"></div>
+                </div>
+                <p>Quick Actions</p>
+            </div>
+        </div>
+
+
+
+
+        <!-- COURSES  -->
+
+        <div class="div3">
+            <h2 class="title">Courses</h2>
+            <div class="course-container">
+                <div class="course-card">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcThbjkcdVGfkNNFEOW9L5nbg_3nLBSgg_nhPw&s"
+                        alt="Computer Science">
+                    <div class="course-content">
+                        <h3><i class="fas fa-database"></i> Computer Science</h3>
+                        <p>Total Assignment: 2</p>
+                        <p>Completed Assignment: 1</p>
+                        <div class="progress-bar">
+                            <div style="width: 80%;"></div>
+                        </div>
+                        <p>Upcoming Exams: 1</p>
+                        <p>Past Exams: 0</p>
+                    </div>
+                </div>
+
+                
+              
+
+
+
+
+
+
+
+
+                <div class="course-card">
+                    <img src="https://www.cfib-fcei.ca/hubfs/research/blog/shutterstock_2167932965.svg" 
+                    alt="International Business"/>
+
+                    <div class="course-content">
+                        <h3><i class="fas fa-database"></i>INB</h3>
+                        
+                    
+                        <p>Total Assignment: 4</p>
+                        <p>Completed Assignment: 2</p>
+                        <div class="progress-bar">
+                            <div style="width: 33.3%;"></div>
+                        </div>
+                        <p>Upcoming Exams: 0</p>
+                        <p>Past Exams: 0</p>
+                    </div>
+                </div>
+
+                <div class="course-card">
+                <img src="https://img.freepik.com/premium-vector/mis-management-information-system-concept-with-icon-set-with-big-word-text-center_25156-1323.jpg"
+                    alt="MIS"/>
+                    <div class="course-content">
+                        
+                        <h3><i class="fas fa-database"></i> MIS</h3>
+                        <p>Total Assignment: 34</p>
+                        <p>Completed Assignment: 2</p>
+                        <div class="progress-bar">
+                            <div style="width: 33.3%;"></div>
+                        </div>
+                        <p>Upcoming Exams: 3</p>
+                        <p>Past Exams: 1</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+
+
+
+
+
+        <div class="div6">
+            <div class="controls-row">
+                <div class="control-section">
+                    <h2 class="control-title">Controls</h2>
+                    <div class="button-group">
+                        <button>Add Course</button>
+                        <button>Delete Course</button>
+                        <button>Add Reminder</button>
+                        <button>Edit Routine</button>
+                        <button onclick="alert('Feature coming soon!')">Add Future Plans</button>
+                    </div>
+                </div>
+
+                <div class="todo-section">
+                    <h2 class="todo-title">To do List</h2>
+                    <div class="todo-input">
+                        <input type="text" id="todoInput" placeholder="Enter a task...">
+                        <button onclick="addTodo()">Add</button>
+                    </div>
+                    <ul id="todoList"></ul>
+                </div>
+
+
+
+
+
+                <!-- Reminder  -->
+                <div class="reminder-section">
+                    <h2 class="reminder-title">Reminder List</h2>
+                    <ul class="reminder-list" id="reminderList">
+                        <li>Complete MIS Assignment</li>
+                        <li>MIS Exam on Sunday</li>
+                        <li> Exam</li>
+                        <li>INB:Assignments Pending</li>
+                    </ul>
+                </div>
+
+
+
+
+
+            </div>
+
+        </div>
+
+
+
+
+
+
+
+        <!-- Routine  -->
+
+        <div class="div11">
+            <h2 class="routine-title">Weekly Course Routine</h2>
+            <div class="routine-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>9:00-10:00</th>
+                            <th>10:00-11:00</th>
+                            <th>11:00-12:00</th>
+                            <th>12:00-1:00</th>
+                            <th>2:00-3:00</th>
+                            <th>3:00-4:00</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Sunday</td>
+                            <td>MIS</td>
+                            <td></td>
+                            <td>ACN</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Monday</td>
+                            <td></td>
+                            <td>HRM</td>
+                            <td></td>
+                            <td>INB</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Tuesday</td>
+                            <td>ACN</td>
+                            <td></td>
+                            <td></td>
+                            <td>MIS</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Wednesday</td>
+                            <td></td>
+                            <td>INB</td>
+                            <td></td>
+                            <td>HRM</td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Thursday</td>
+                            <td>Presentation
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Friday</td>
+                            <td colspan="6" class="holiday">Holiday</td>
+                        </tr>
+                        <tr>
+                            <td>Saturday</td>
+                            <td>Extra Class</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td>Project Submission</td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const sec = now.getSeconds();
+            const min = now.getMinutes();
+            const hr = now.getHours();
+
+            const secDeg = sec * 6;
+            const minDeg = min * 6 + sec * 0.1;
+            const hrDeg = (hr % 12) * 30 + min * 0.5;
+
+            document.getElementById("second").style.transform = `rotate(${secDeg}deg)`;
+            document.getElementById("minute").style.transform = `rotate(${minDeg}deg)`;
+            document.getElementById("hour").style.transform = `rotate(${hrDeg}deg)`;
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+
+
+
+        /*TO DO*/
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const task = input.value.trim();
+
+            if (task === '') return;
+
+            const li = document.createElement('li');
+            li.textContent = task;
+
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'X';
+            deleteBtn.onclick = () => li.remove();
+
+            li.appendChild(deleteBtn);
+            document.getElementById('todoList').appendChild(li);
+
+
+
+            input.value = '';
+        }
+
+    </script>
+
+
+
+
+
+</body>
+
+</html>
